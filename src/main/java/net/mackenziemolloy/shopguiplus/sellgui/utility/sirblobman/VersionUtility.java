@@ -1,9 +1,7 @@
 package net.mackenziemolloy.shopguiplus.sellgui.utility.sirblobman;
 
 import java.util.logging.Logger;
-
 import org.jetbrains.annotations.NotNull;
-
 import org.bukkit.Bukkit;
 import org.bukkit.Server;
 
@@ -58,30 +56,39 @@ public final class VersionUtility {
      * @return The current major version of the server as an integer (Example: {@code 1})
      */
     public static int getMajorVersion() {
-        String majorMinorVersion = getMajorMinorVersion();
-        int periodIndex = majorMinorVersion.indexOf('.');
-        if (periodIndex < 0) {
-            return parseLeadingInt(majorMinorVersion);
+        try {
+            String minecraftVersion = getMinecraftVersion();
+            String[] parts = minecraftVersion.split("\\.");
+            if (parts.length >= 1) {
+                String majorCleaned = parts[0].replaceAll("\\D+", "");
+                if (!majorCleaned.isEmpty()) {
+                    return Integer.parseInt(majorCleaned);
+                }
+            }
+        } catch (Exception e) {
+            // Fallback safety
         }
-
-        String majorString = majorMinorVersion.substring(0, periodIndex);
-        return parseLeadingInt(majorString);
+        return 1;
     }
 
     /**
      * @return The current minor version of the server as an integer (Example: {@code 16})
      */
     public static int getMinorVersion() {
-        String majorMinorVersion = getMajorMinorVersion();
-        int periodIndex = majorMinorVersion.indexOf('.');
-        if (periodIndex < 0) {
-            return 0;
+        try {
+            String minecraftVersion = getMinecraftVersion(); // e.g., "1.2.build" or "1.20.4"
+            String[] parts = minecraftVersion.split("\\.");
+            if (parts.length >= 2) {
+                // Strip out any non-digits from the minor version chunk (e.g., "2build" -> "2")
+                String minorCleaned = parts[1].replaceAll("\\D+", "");
+                if (!minorCleaned.isEmpty()) {
+                    return Integer.parseInt(minorCleaned);
+                }
+            }
+        } catch (Exception e) {
+            Bukkit.getLogger().warning("[ShopGUIPlus-SellGUI] Failed to safely parse minor version. Defaulting to 20.");
         }
-
-        int nextIndex = (periodIndex + 1);
-
-        String minorString = majorMinorVersion.substring(nextIndex);
-        return parseLeadingInt(minorString);
+        return 20; // Default fallback to a modern safe version (e.g., 1.20)
     }
 
     private static int parseLeadingInt(@NotNull String input) {
